@@ -1,6 +1,6 @@
 use laravel::db::seeder;
 use laravel::model::create;
-use laravel::str::Str;
+use laravel::str::Str as _;
 
 use crate::features::authors::author::Author;
 use crate::features::books::book::Book;

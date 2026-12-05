@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Page, props};
 use laravel::model::update;
 use laravel::prelude::*;
-use strum::VariantArray;
+use strum::VariantArray as _;
 
 use crate::features::users::dto::UpdateRole;
 use crate::features::users::policy::UserPolicy;

@@ -1,0 +1,39 @@
+# Test code gets the ergonomic escapes; app code does not.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-dbg-in-tests = true
+
+# An app, not a published lib, so let the pedantic API lints fire.
+avoid-breaking-exported-api = false
+
+# Matches `rust-version` in Cargo.toml.
+msrv = "1.99"
+
+# Thresholds: tighter than default so complexity is caught before review.
+too-many-arguments-threshold = 8
+too-many-lines-threshold = 120
+type-complexity-threshold = 250
+enum-variant-name-threshold = 4
+cognitive-complexity-threshold = 30
+excessive-nesting-threshold = 6
+large-error-threshold = 160
+future-size-threshold = 16384
+stack-size-threshold = 262144
+trivial-copy-size-limit = 16
+array-size-threshold = 32768
+vec-box-size-threshold = 4096
+semicolon-inside-block-ignore-singleline = true
+accept-comment-above-statement = true
+accept-comment-above-attributes = true
+check-private-items = true
+
+disallowed-methods = [
+    { path = "std::env::set_var", reason = "mutating the process env at runtime is a data race under async" },
+    { path = "std::env::remove_var", reason = "mutating the process env at runtime is a data race under async" },
+    { path = "std::time::SystemTime::now", reason = "use laravel::now() so timestamps stay consistent" },
+]
+disallowed-types = [
+    { path = "std::sync::RwLock", reason = "use tokio::sync::RwLock in async code" },
+]

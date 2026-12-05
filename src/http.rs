@@ -10,7 +10,7 @@ use crate::features::users::user::User;
 const TOAST_KEY: &str = "toast";
 
 /// Flash a one-line confirmation for the next page.
-pub fn toast(message: impl Into<String>) -> laravel::Result<()> {
+pub fn toast<M: Into<String>>(message: M) -> laravel::Result<()> {
     inertia::flash(TOAST_KEY, message.into())
 }
 
