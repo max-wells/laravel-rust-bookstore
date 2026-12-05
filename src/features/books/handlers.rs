@@ -13,9 +13,7 @@ use crate::http::toast;
 
 const BOOKS_PER_PAGE: u64 = 8;
 
-/* ---------------------------------------------------------- */
-/*                 Catalog (any signed-in user)               */
-/* ---------------------------------------------------------- */
+// Catalog: any signed-in user.
 
 #[laravel::auth::page(home)]
 pub async fn index(Query(filters): Query<CatalogFilters>) -> laravel::Result<Page> {
@@ -26,10 +24,10 @@ pub async fn index(Query(filters): Query<CatalogFilters>) -> laravel::Result<Pag
         .filter(
             filters
                 .author
-                .as_ref()
+                .as_deref()
                 .map(|slug| Book::author.exists_where(Author::slug.eq(slug))),
         )
-        .filter(filters.q.as_ref().map(|term| Book::title.contains(term)))
+        .filter(filters.q.as_deref().map(|term| Book::title.contains(term)))
         .order_by(Book::created_at.desc())
         .order_by(Book::id.desc())
         .paginate(BOOKS_PER_PAGE)
@@ -75,9 +73,7 @@ pub async fn show(user: Authenticated<User>, mut book: Book) -> laravel::Result<
     ))
 }
 
-/* ---------------------------------------------------------- */
-/*                      Manage (admins)                       */
-/* ---------------------------------------------------------- */
+// Manage: admins only.
 
 pub async fn create(user: Authenticated<User>) -> laravel::Result<Page> {
     user.authorize(BookPolicy::create, ()).await?;

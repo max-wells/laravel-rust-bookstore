@@ -20,6 +20,12 @@ struct SeedBook {
     summary: &'static str,
 }
 
+struct SeedReview {
+    title: &'static str,
+    rating: i16,
+    body: &'static str,
+}
+
 /// The D12 example's 8 books (Tolkien, Asimov, Le Guin), plus a few modern sagas so the catalog
 /// spans several pages.
 const CATALOG: &[SeedAuthor] = &[
@@ -174,28 +180,32 @@ const CATALOG: &[SeedAuthor] = &[
 /// Cover images live in `public/covers/<title-slug>.jpg` (from Open Library).
 const COVERS_DIR: &str = "/covers";
 
-const SEED_REVIEWS: &[(&str, i16, &str)] = &[
-    (
-        "The Fellowship of the Ring",
-        5,
-        "Slow to start, then impossible to leave. The Mines of Moria chapter alone is worth it.",
-    ),
-    ("Foundation", 4, "Ideas first, characters second, but what ideas."),
-    (
-        "The Left Hand of Darkness",
-        5,
-        "The crossing of the ice is one of the best journeys in fiction.",
-    ),
-    (
-        "Dune",
-        5,
-        "Politics, ecology and religion in one desert. Reread it every few years.",
-    ),
-    (
-        "Harry Potter and the Prisoner of Azkaban",
-        4,
-        "The one where the series grows up. Best twist of the seven.",
-    ),
+const SEED_REVIEWS: &[SeedReview] = &[
+    SeedReview {
+        title: "The Fellowship of the Ring",
+        rating: 5,
+        body: "Slow to start, then impossible to leave. The Mines of Moria chapter alone is worth it.",
+    },
+    SeedReview {
+        title: "Foundation",
+        rating: 4,
+        body: "Ideas first, characters second, but what ideas.",
+    },
+    SeedReview {
+        title: "The Left Hand of Darkness",
+        rating: 5,
+        body: "The crossing of the ice is one of the best journeys in fiction.",
+    },
+    SeedReview {
+        title: "Dune",
+        rating: 5,
+        body: "Politics, ecology and religion in one desert. Reread it every few years.",
+    },
+    SeedReview {
+        title: "Harry Potter and the Prisoner of Azkaban",
+        rating: 4,
+        body: "The one where the series grows up. Best twist of the seven.",
+    },
 ];
 
 /// Seed the catalog plus one account per role. Every password is `password`.
@@ -233,14 +243,17 @@ pub async fn database() -> laravel::Result<()> {
         }
     }
 
-    for &(title, rating, body) in SEED_REVIEWS {
-        let book = Book::query().filter(Book::title.eq(title)).first_or_fail().await?;
+    for review in SEED_REVIEWS {
+        let book = Book::query()
+            .filter(Book::title.eq(review.title))
+            .first_or_fail()
+            .await?;
 
         create!(Review {
             book_id: book.id,
             user_id: user.id,
-            rating,
-            body,
+            rating: review.rating,
+            body: review.body,
         })
         .await?;
     }
