@@ -21,3 +21,6 @@
 
 # macOS
 .DS_Store
+
+# Others
+__TMP/
